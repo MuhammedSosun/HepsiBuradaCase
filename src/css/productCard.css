@@ -23,6 +23,8 @@
   align-items: center;
   justify-content: center;
   margin-bottom: 10px;
+  overflow: hidden;
+  border-radius: 6px;
 }
 
 .product-image img {
@@ -30,8 +32,15 @@
   max-height: 100%;
   object-fit: contain;
   cursor: pointer;
+  transition:
+    transform 0.25s ease,
+    opacity 0.25s ease;
 }
 
+.product-image img:hover {
+  transform: scale(1.04);
+  opacity: 0.96;
+}
 .product-title {
   font-size: 13px;
   font-weight: 500;
@@ -43,8 +52,13 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   margin-bottom: 8px;
+  cursor: pointer;
+  transition: color 0.2s ease;
 }
 
+.product-title:hover {
+  color: #ff6000;
+}
 .product-details {
   font-size: 11px;
   color: #919191;

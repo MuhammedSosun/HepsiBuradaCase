@@ -14,7 +14,11 @@ function ProductCard({ product, onAddToCart, isInCart }) {
         />
       </div>
       <div className="product-info">
-        <h3 className="product-title" title={product.name}>
+        <h3
+          className="product-title"
+          title={product.name}
+          onClick={() => navigate(`/product/${product.id}`)}
+        >
           {product.name}
         </h3>
         <div className="product-details">
