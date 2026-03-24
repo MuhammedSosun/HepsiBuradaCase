@@ -1,4 +1,11 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { fetchProducts } from "../../service/productService";
+import {
+  getProductsFromStorage,
+  saveProductsToStorage,
+} from "../../service/productStorageService";
+
+import { mockProducts } from "../../mock/products";
 
 const initialState = {
   products: [],
@@ -9,8 +16,38 @@ const initialState = {
   selectedBrand: [],
   selectedColor: [],
   searchTerm: "",
+  loading: false,
+  error: null,
 };
+export const loadProducts = createAsyncThunk(
+  "products/loadProducts",
+  async (_, thunkAPI) => {
+    const localProducts = getProductsFromStorage();
 
+    if (localProducts) {
+      thunkAPI.dispatch(setProducts(localProducts));
+    }
+
+    try {
+      const apiProducts = await fetchProducts();
+
+      const combinedProducts = [...mockProducts, ...apiProducts];
+
+      saveProductsToStorage(combinedProducts);
+
+      return combinedProducts;
+    } catch (error) {
+      console.error("API hatası:", error);
+
+      if (localProducts) {
+        return localProducts;
+      }
+
+      saveProductsToStorage(mockProducts);
+      return mockProducts;
+    }
+  },
+);
 export const productSlice = createSlice({
   name: "products",
   initialState,
@@ -27,24 +64,25 @@ export const productSlice = createSlice({
     },
     setSelectedBrand: (state, action) => {
       const brand = action.payload;
-      if(state.selectedBrand.includes(brand)){
+      if (state.selectedBrand.includes(brand)) {
         state.selectedBrand = state.selectedBrand.filter(
-        (item) => item !== brand) 
-      } else{
+          (item) => item !== brand,
+        );
+      } else {
         state.selectedBrand.push(brand);
       }
       state.currentPage = 1;
     },
     setSelectedColor: (state, action) => {
       const color = action.payload;
-      if(state.selectedColor.includes(color)){
+      if (state.selectedColor.includes(color)) {
         state.selectedColor = state.selectedColor.filter(
-          (item) => item !== color
+          (item) => item !== color,
         );
-      }else{
+      } else {
         state.selectedColor.push(color);
       }
-      state.currentPage =1;
+      state.currentPage = 1;
     },
     setSearchTerm: (state, action) => {
       state.searchTerm = action.payload;
@@ -54,6 +92,23 @@ export const productSlice = createSlice({
       state.selectedProduct =
         state.products.find((product) => product.id === action.payload) || null;
     },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(loadProducts.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+
+      .addCase(loadProducts.fulfilled, (state, action) => {
+        state.loading = false;
+        state.products = action.payload;
+      })
+
+      .addCase(loadProducts.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || "Ürünler yüklenirken hata oluştu";
+      });
   },
 });
 
